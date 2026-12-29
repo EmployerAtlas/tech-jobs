@@ -10,6 +10,9 @@ The source code of [tech-jobs.employer-atlas.com](https://tech-jobs.employer-atl
 
 Python standard library only, no packages to install. The pages work without JavaScript, except for the map.
 
+<img width="949" height="417" alt="image" src="https://github.com/user-attachments/assets/6de23b4f-389f-471b-93de-228f5d977cca" />
+
+
 ## Try it
 
 ```
