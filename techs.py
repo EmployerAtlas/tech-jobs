@@ -39,6 +39,15 @@ CLEAR = {"mcp": r"model context protocol", "a2a": r"\bagent2agent\b", "google-ad
          "go": r"\bgo ?lang\b", "swift": r"\bswiftui\b", "electron": r"\belectron\.?js\b"}
 
 
+# "Our investors include Matt Klein (Creator of Envoy)" says nothing about the job.
+A_PERSON = re.compile(r"\b(?:creators?|co-?creators?|founders?|co-?founders?|inventors?|authors?) of (?:the )?(?:apache )?$", re.I)
+EXAMPLE = re.compile(r"\bsuch as\b|\bfor example\b|(?<=s) like\b|\bnice[- ]to[- ]have|\bbonus\b|\ba plus\b", re.I)
+SHORT_FOR = re.compile(r"\b(?:e\. ?g|z\. ?B)\b\.?|\beg\b\.?", re.I)       # its full stop does not end the sentence
+OR_SIMILAR = re.compile(r"\bor (?:similar|equivalent|comparable|other)", re.I)
+OPTIONAL = re.compile(r"\bnice[- ]to[- ]have|\bbonus\b|\ba plus\b|\bvon Vorteil\b", re.I)
+SENTENCE = re.compile(r"[.!?;]\s|\n")
+
+
 def slug_of(name):
     return SLUGS.get(name) or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -87,16 +96,46 @@ def load(path=HERE / "technologies.txt"):
 
 
 def mentions(tech, text):
-    if tech["clear"] and tech["clear"].search(text):
-        return True
+    """Where the text names the technology: [(start, end)], without the places that only describe a person."""
+    found = {m.span() for m in tech["clear"].finditer(text)} if tech["clear"] else set()
     for m in tech["rx"].finditer(text):
-        if tech["ctx"] is None:
-            return True
         near = text[max(0, m.start() - WINDOW):m.start()] + " \u00a7 " + text[m.end():m.end() + WINDOW]
-        if tech["ctx"].search(near):
-            return True
+        if tech["ctx"] is None or tech["ctx"].search(near):
+            found.add(m.span())
+    return sorted(s for s in found if not A_PERSON.search(text[max(0, s[0] - 40):s[0]]))
+
+
+def level(spans, title_end, text):
+    """How much the job is about a technology: 3 in the title, 2 named several times, 1 named once,
+    0 only as an example or a nice-to-have ("a proxy such as Nginx or Envoy")."""
+    if spans[0][0] < title_end:
+        return 3
+    firm, times, last = 0, 0, -9
+    for start, end in spans:
+        before = SENTENCE.split(SHORT_FOR.sub(" such as ", text[max(0, start - 120):start]))[-1]
+        after = SENTENCE.split(text[end:end + 80])[0]
+        times += start > last
+        firm += not (EXAMPLE.search(before) or OR_SIMILAR.search(after) or OPTIONAL.search(after.split(",")[0])
+                     or under_optional(text, start))
+        last = end + 3          # "Envoy (Envoy Proxy)" is one mention
+    return 0 if not firm else 2 if times > 1 else 1
+
+
+def under_optional(text, start):
+    """Is this a line of a list headed "Nice to have"?"""
+    for line in reversed(text[max(0, start - 900):start].split("\n")[1:-1]):
+        line = line.strip()
+        if line and len(line) < 60 and line[0] not in "-•*·" and (line.endswith(":") or OPTIONAL.search(line)):
+            return bool(OPTIONAL.search(line))
     return False
 
 
+def levels(techs, title, text):
+    """{slug: level} for every technology the ad names."""
+    whole = title + "\n" + text
+    found = ((t["slug"], mentions(t, whole)) for t in techs)
+    return {slug: level(spans, len(title), whole) for slug, spans in found if spans}
+
+
 def find(techs, text):
-    return [t["slug"] for t in techs if mentions(t, text)]
+    return list(levels(techs, "", text))

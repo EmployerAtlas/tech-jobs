@@ -3,8 +3,11 @@
 
 Reads one data file made by build.py; it has no database connection. Bound to localhost behind the
 Cloudflare tunnel. BOARD_FILE is opened again when build.py replaces it, so a new board needs no restart.
-Every response carries noindex (the ads belong to the employers). No request log.
+Every response carries noindex (the ads belong to the employers). No request log; only a number per day and
+technology of the visits that came from GitHub (class Clicks).
+/envoy.svg and /envoy-dark.svg are the charts from charts/, made to be shown in a README.
 """
+import datetime as dt
 import functools
 import hashlib
 import html
@@ -37,6 +40,8 @@ CSP = ("default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; s
        "form-action 'self'; connect-src 'self'; frame-ancestors 'none'")
 STATIC = {"board.css": "text/css; charset=utf-8", "board.js": "text/javascript; charset=utf-8",
           "dm-sans.woff2": "font/woff2", "icon.svg": "image/svg+xml", "map.js": "text/javascript; charset=utf-8", "world.json": "application/json"}
+CHARTS = {f.name: f.read_bytes() for f in (HERE / "charts").glob("*.svg")}
+CHART_CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src data:"      # a chart carries its own style and font
 # A changed file gets a new address, so no browser mixes old styles with new pages.
 VERSION = hashlib.sha256(b"".join((HERE / "static" / f).read_bytes() for f in sorted(STATIC))).hexdigest()[:8]
 esc = functools.partial(html.escape, quote=True)
@@ -83,7 +88,7 @@ class Board:
             args.append(slug)
         match = []
         if words(q):
-            match.append("(" + " AND ".join(f'words : "{w}"*' for w in words(q)) + ")")
+            match.append("(" + " AND ".join(f'{{title org}} : "{w}"*' for w in words(q)) + ")")
         pin = self.all("SELECT pin FROM pin WHERE label = ?", (where,)) if where else []
         if pin:                     # a place chosen on the map: exactly that city
             joins += " JOIN spot ON spot.seq = job.seq AND spot.pin = ?"
@@ -123,13 +128,50 @@ class Board:
             total = by_country.get(country, 0)
         else:
             total = sum(by_country.values())
-        rows = self.all(f"SELECT job.* FROM job{tail} ORDER BY job.seq LIMIT ? OFFSET ?",
+        best = []                   # best matches first, then the newest
+        if slug:
+            best.append("tag.level DESC")
+        if words(q):                # words in the title count more than in the employer's name
+            best.append("job.seq IN (SELECT rowid FROM find WHERE find MATCH ?) DESC")
+            params.append(" AND ".join(f'title : "{w}"*' for w in words(q)))
+        if best and not (where or country or workplace or kind or days):
+            best.append("job.again")        # the same job in another country comes after the other jobs
+        rows = self.all(f"SELECT job.* FROM job{tail} ORDER BY {', '.join(best + ['job.seq'])} LIMIT ? OFFSET ?",
                         params + [PER_PAGE, (page - 1) * PER_PAGE])
         return total, {k: v for k, v in by_country.items() if k}, rows
 
     def job(self, number):
         rows = self.all("SELECT * FROM job WHERE id = ?", (number,))
         return rows[0] if rows else None
+
+
+class Clicks:
+    """How many visits came from GitHub: one number per day, technology and source, nothing about the visitor.
+    readme: the link carried ?ref=readme; github: any other link on github.com; bot: a program followed one of them."""
+    FILE = Path(os.path.expanduser(os.environ.get("CLICKS_FILE", FILE.with_name("clicks.sqlite"))))
+    BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|python|curl|wget|http|monitor|scan|fetch", re.I)
+
+    @classmethod
+    def count(cls, slug, query, headers):
+        marked = "ref=readme" in query.split("&")
+        if not marked and not re.match(r"https://(?:[\w-]+\.)?github\.com(?:/|$)", headers.get("Referer") or ""):
+            return
+        # Reloading a page or loading it ahead is not another visit.
+        if re.search(r"max-age=0|no-cache", headers.get("Cache-Control") or "") or "prefetch" in (headers.get("Sec-Purpose") or ""):
+            return
+        agent = headers.get("User-Agent") or ""
+        source = "bot" if cls.BOT.search(agent) or not agent else "readme" if marked else "github"
+        try:
+            db = sqlite3.connect(cls.FILE, timeout=1)
+            try:
+                with db:
+                    db.execute("CREATE TABLE IF NOT EXISTS clicks(day, slug, source, n INTEGER, PRIMARY KEY(day, slug, source))")
+                    db.execute("INSERT INTO clicks VALUES(?,?,?,1) ON CONFLICT DO UPDATE SET n = n + 1",
+                               (dt.date.today().isoformat(), slug or "home", source))
+            finally:
+                db.close()
+        except sqlite3.Error as e:      # a lost count must not cost the visitor the page
+            print(f"click not counted: {type(e).__name__}", flush=True)
 
 
 def words(text):
@@ -270,6 +312,9 @@ def results(board, slug, f):
     active = any(f[k] for k in ("q", "where", "country", "workplace", "kind", "days"))
     clear = f' <a href="{path}">Clear filters</a>' if active else ""
     other = ' <a href="/">Show all technologies</a>' if tech else ""
+    named = board.techs.get(slug_for(board, f["q"].lower())) if f["q"] and not tech else None
+    if named and named["n"]:        # the box searches titles and employers; the technology page knows the whole ad
+        other = f' <a href="/{named["slug"]}">{named["n"]:,} job{" names" if named["n"] == 1 else "s name"} {esc(named["name"])}</a>'
     if rows:
         listing = f'<ul class="jobs-list">{"".join(card(board, j, slug, i == 0) for i, j in enumerate(rows))}</ul>'
     else:
@@ -286,7 +331,7 @@ def results(board, slug, f):
             last = n
         nav = f'<nav class="pagination" aria-label="Pages">{nav}</nav>'
         if f["page"] == pages and total > pages * PER_PAGE:
-            nav += '<p class="hint">These are the newest matches. Use the filters to see others.</p>'
+            nav += f'<p class="hint">These are the {"best" if slug or f["q"] else "newest"} matches. Use the filters to see others.</p>'
     count = f"{total:,} open job{'' if total == 1 else 's'}"
     chips = "" if tech else (f'<div class="job-tags popular">{"".join(chip(board.techs[s]) for s in POPULAR[:12] if s in board.techs)}'
                              '<a href="/technologies">All technologies</a></div>')
@@ -355,6 +400,10 @@ def filters_of(query):
             "page": min(int(number), 10_000) if re.fullmatch(r"[0-9]{1,6}", number) and int(number) else 1}
 
 
+def slug_for(board, name):
+    return name if not name or name in board.techs else techs.ALIASES.get(name) or techs.slug_of(name)
+
+
 def answer(path, query):
     """(status, body or redirect address)"""
     board = Board.get()
@@ -373,7 +422,7 @@ def answer(path, query):
         j = board.job(int(m[1]))
         return (200, detail(board, j)) if j else (404, missing(
             board, "This job is no longer listed", "Closed jobs leave the board every day. Search for a similar one."))
-    slug = name if not name or name in board.techs else techs.ALIASES.get(name) or techs.slug_of(name)
+    slug = slug_for(board, name)
     if slug and slug not in board.techs:
         return 404, missing(board, "Page not found", "We have no page for this technology. Try a search or one of these.")
     want = f"/{slug}"
@@ -392,11 +441,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def reply(self, status, body=b"", kind="text/html; charset=utf-8", cache="public, max-age=300", location=None):
+    def reply(self, status, body=b"", kind="text/html; charset=utf-8", cache="public, max-age=300", location=None, csp=CSP):
         self.send_response(status)
         for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", cache),
                      ("X-Robots-Tag", "noindex, follow"), ("X-Content-Type-Options", "nosniff"),
-                     ("Referrer-Policy", "strict-origin-when-cross-origin"), ("Content-Security-Policy", CSP)):
+                     ("Referrer-Policy", "strict-origin-when-cross-origin"), ("Content-Security-Policy", csp)):
             self.send_header(k, v)
         if location:
             self.send_header("Location", location)
@@ -416,7 +465,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if name not in STATIC:
                     return self.reply(404)
                 return self.reply(200, (HERE / "static" / name).read_bytes(), STATIC[name], "public, max-age=3600")
+            if path[1:] in CHARTS:
+                return self.reply(200, CHARTS[path[1:]], "image/svg+xml", "public, max-age=21600", csp=CHART_CSP)
             status, body = answer(path, query)
+            if status == 200 and self.command == "GET" and path[1:] in ("", *Board.get().techs):
+                Clicks.count(path[1:], query, self.headers)
             if status == 301:
                 return self.reply(301, location=body)
             return self.reply(status, body.encode(), "application/json" if body.startswith("[") else "text/html; charset=utf-8")

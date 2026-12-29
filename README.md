@@ -4,6 +4,8 @@ The source code of [tech-jobs.employer-atlas.com](https://tech-jobs.employer-atl
 
 - [/kubernetes](https://tech-jobs.employer-atlas.com/kubernetes) and [/langchain](https://tech-jobs.employer-atlas.com/langchain) show only jobs whose ad names that technology. About 300 technologies have a page.
 - Every filter is part of the address, so any list can be shared: [/python?where=berlin&workplace=Remote](https://tech-jobs.employer-atlas.com/python?where=berlin&workplace=Remote).
+- The jobs that are most about the technology come first: named in the title, then named several times, once, and only as an example.
+- `/envoy.svg` and `/envoy-dark.svg` are charts for a README. A link to `/envoy?ref=readme` is counted: one number per day and technology, nothing about the visitor.
 - The map shows the jobs per city for the current list. Click a dot or a country to filter.
 
 Python standard library only, no packages to install. The pages work without JavaScript, except for the map.
@@ -28,6 +30,7 @@ Then open http://127.0.0.1:8794/. The sample ads are invented. The job data behi
 | `techs.py` | their addresses and other spellings (`/k8s` leads to `/kubernetes`) |
 | `title_rules.json` | which job titles count as tech, in several languages |
 | `geo.py`, `places.txt` | where each city is on the map |
+| `charts/` | job ad charts for some technologies |
 | `static/` | styles, map and icons |
 
 A technology is missing or matched wrongly? Add or change its line in `technologies.txt`, run `python3 -m unittest test_board` and open a pull request.

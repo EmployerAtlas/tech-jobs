@@ -37,7 +37,7 @@ sgl-project/sglang|SGLang|LLM serving & training|(?i)\bsglang\b||
 ollama/ollama|Ollama|LLM serving & training|(?i)\bollama\b||ollama
 ggml-org/llama.cpp|llama.cpp|LLM serving & training|(?i)\bllama\.?cpp\b||
 NVIDIA/TensorRT-LLM|TensorRT|LLM serving & training|(?i)\btensor-?rt\b||nvidia
-triton-inference-server/server|Triton Inference Server|LLM serving & training|\bTriton\b|inference|serving|nvidia|model|gpu|nvidia
+triton-inference-server/server|Triton Inference Server|LLM serving & training|\b(?<!CUDA, )(?<!CUDA/)(?<!CUDA / )(?<!CUDA or )(?<!CUDA and )(?<!HIP, )Triton\b(?! kernel)(?!,? (?:or |and )?CUDA)(?!, Pallas)|inference|serving|nvidia|model|gpu|nvidia
 ai-dynamo/dynamo|NVIDIA Dynamo|LLM serving & training|(?i:nvidia dynamo)|\bDynamo\b|vllm|sglang|inference|triton|nvidia
 BerriAI/litellm|LiteLLM|LLM serving & training|(?i)\blite ?llm\b||
 huggingface/transformers|Hugging Face|LLM serving & training|(?i)\bhugging ?face\b||hugging

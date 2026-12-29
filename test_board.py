@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import threading
+import sqlite3
 import unittest
 from pathlib import Path
 
@@ -75,8 +76,32 @@ class Selection(unittest.TestCase):
     def test_other_country_or_workplace_stays_its_own_job(self):
         a = [build.tag(build.to_job(ad(i, title="Developer", organization="X Corp", cities_derived=[c], countries_derived=[l],
                                        ai_work_arrangement=w), TODAY))
-             for i, c, l, w in ((1, "Munich", "Germany", None), (2, "Paris", "France", None), (3, "Munich", "Germany", "Remote Solely"))]
+             for i, c, l, w in ((1, "Munich", "Germany", "Hybrid"), (2, "Paris", "France", None), (3, "Munich", "Germany", "Remote Solely"))]
         self.assertEqual(len(build.order(a)), 3)
+
+    def test_missing_workplace_is_not_another_job(self):
+        a = [build.tag(build.to_job(ad(i, title="Developer", organization="X Corp", ai_work_arrangement=w), TODAY))
+             for i, w in ((1, "Hybrid"), (2, None))]
+        out = build.order(a)
+        self.assertEqual([j["workplace"] for j in out], ["Hybrid"])
+
+    def test_a_copy_fills_gaps_only_when_the_text_is_the_same(self):
+        def one(text):
+            a = [build.tag(build.to_job(ad(i, title="Developer", organization="X Corp", description_text=t, ai_employment_type=k), TODAY))
+                 for i, t, k in ((1, text, ["FULL_TIME"]), (2, "We write Java. " * 40, None))]
+            return [(j["id"], j["kind"], list(j["techs"])) for j in build.order(a)]
+        self.assertEqual(one("We write Java. " * 40), [(2, "Full-time", ["java"])])
+        self.assertEqual(one(TEXT), [(2, None, ["java"])])
+
+    def test_one_job_under_two_employer_names(self):
+        a = [build.tag(build.to_job(ad(i, title="Developer", organization=o), TODAY))
+             for i, o in ((1, "Oracle"), (2, "eeho"), (3, "Oracle Internal"))]
+        self.assertEqual([j["org"] for j in build.order(a)], ["Oracle"])
+        a = [build.tag(build.to_job(ad(i, title="Developer", organization=o), TODAY)) for i, o in ((1, "Acme"), (2, "Acme Recruiting"))]
+        self.assertEqual([j["org"] for j in build.order(a)], ["Acme"])
+        a = [build.tag(build.to_job(ad(i, title="Developer", organization=o, description_text=o + TEXT), TODAY))
+             for i, o in ((1, "Oracle"), (2, "SAP"))]
+        self.assertEqual(len(build.order(a)), 2)
 
     def test_dotnet_titles_and_names_without_capitals(self):
         self.assertTrue(build.is_tech("Senior .NET Engineer") and build.is_tech(".NET Architect"))
@@ -103,7 +128,90 @@ class Technologies(unittest.TestCase):
         self.assertEqual(techs.find(t, "the Model Context Protocol"), ["mcp"])
 
 
+    def test_a_person_is_not_a_requirement(self):
+        t = techs.load()
+        self.assertEqual(techs.find(t, "Investors: Matt Klein (Creator of Envoy, a service mesh proxy)"), [])
+        self.assertEqual(techs.find(t, "Run the Envoy proxy with the creator of Envoy, a proxy"), ["envoy"])
+
+    def test_triton_the_gpu_language_is_another_thing(self):
+        t = techs.load()
+        self.assertNotIn("triton", techs.find(t, "GPU kernels for inference in CUDA, Triton or Metal"))
+        self.assertIn("triton", techs.find(t, "model serving with vLLM, Triton, KServe"))
+
+    def test_level_says_how_much_the_job_is_about_it(self):
+        t = techs.load()
+        for title, text, want in (("Kubernetes Engineer", "x", 3), ("Engineer", "Run Kubernetes. Extend Kubernetes.", 2),
+                                  ("Engineer", "You know Docker, Kubernetes and Go.", 1),
+                                  ("Engineer", "An orchestrator such as Nomad or Kubernetes.", 0),
+                                  ("Engineer", "Kubernetes is a plus.", 0), ("Engineer", "You would like Kubernetes.", 1),
+                                  ("Engineer", "Tools, e.g. Kubernetes.", 0), ("Engineer", "Tools wie z. B. Kubernetes.", 0),
+                                  ("Engineer", "Strong Kubernetes experience, Terraform is a plus.", 1),
+                                  ("Engineer", "Knowledge of Kubernetes, Docker, etc.", 1),
+                                  ("Engineer", "Nice to have:\n- Go\n- Kubernetes", 0),
+                                  ("Engineer", "Nice to have:\n- Go\nYour tasks:\n- Kubernetes", 1)):
+            self.assertEqual(techs.levels(t, title, text)["kubernetes"], want, text)
+
+
 class Pages(unittest.TestCase):
+    def test_best_matches_come_first(self):
+        ads = [ad(1, title="Software Engineer A", description_text="Tools such as Kubernetes. " * 20), ad(2, title="Software Engineer B"),
+               ad(3, title="Kubernetes Engineer", date_posted="2026-11-01"),
+               ad(4, title="Kubernetes Engineer", organization="Firm 3", countries_derived=["France"], date_posted="2026-12-25")]
+        file = server.FILE.with_name("ranked")
+        build.write(file, build.order([build.tag(build.to_job(a, TODAY)) for a in ads]), "2026-12-28")
+        old, server.FILE = server.FILE, file
+        try:
+            board = server.Board(0)
+        finally:
+            server.FILE = old
+        def ids(slug, q="", country="", where=""):
+            return [r["id"] for r in board.search(slug, q, where, country, "", "", 0, 1)[2]]
+        self.assertEqual(ids("kubernetes"), [4, 3, 2, 1])
+        self.assertEqual(ids("kubernetes", country="Germany"), [3, 2, 1])
+        self.assertEqual(ids("kubernetes", where="munich"), [4, 3, 2, 1])
+        self.assertEqual(ids("", "firm"), [4, 2, 1, 3])       # no title has the word: newest first, the copy last
+
+    def test_search_leads_to_the_technology(self):
+        self.assertIn('<a href="/kubernetes">30 jobs name Kubernetes</a>', get("/?q=k8s")[1])
+        self.assertNotIn("jobs name", get("/?q=soft")[1])
+
+    def test_charts(self):
+        for p in ("/envoy.svg", "/envoy-dark.svg"):
+            status, body, h = get(p)
+            self.assertEqual((status, h["Content-Type"], body[:4]), (200, "image/svg+xml", "<svg"))
+            self.assertIn("max-age=21600", h["Cache-Control"])
+        self.assertEqual(get("/kubernetes.svg")[0], 404)
+        slugs = {t["slug"] for t in techs.load()}
+        for name in server.CHARTS:
+            self.assertIn(name.removesuffix(".svg").removesuffix("-dark"), slugs)
+            self.assertIn(name.replace("-dark", ""), server.CHARTS)
+
+    def test_visits_from_github_are_counted(self):
+        file = server.Clicks.FILE
+        file.unlink(missing_ok=True)
+        ua, gh = {"User-Agent": "Mozilla/5.0"}, {"Referer": "https://github.com/"}
+        get("/kubernetes?ref=readme", {**ua, **gh})
+        get("/kubernetes?ref=readme", ua)
+        get("/kubernetes", {**ua, **gh})
+        get("/", {**ua, **gh})
+        get("/kubernetes?ref=readme", {"User-Agent": "Googlebot/2.1"})
+        for path, headers in (("/kubernetes", ua), ("/kubernetes", {**ua, "Referer": "https://notgithub.com/"}),
+                              ("/kubernetes?ref=readme", {**ua, "Cache-Control": "max-age=0"}), ("/nothing?ref=readme", ua),
+                              ("/kubernetes?ref=readme2", ua), ("/job/1", {**ua, **gh}), ("/technologies", {**ua, **gh})):
+            get(path, headers)
+        get("/kubernetes?ref=readme", ua, "HEAD")
+        db = sqlite3.connect(file)
+        rows = db.execute("SELECT slug, source, n FROM clicks ORDER BY 1, 2").fetchall()
+        db.close()
+        self.assertEqual(rows, [("home", "github", 1), ("kubernetes", "bot", 1), ("kubernetes", "github", 1), ("kubernetes", "readme", 2)])
+
+    def test_page_works_when_a_click_cannot_be_stored(self):
+        old, server.Clicks.FILE = server.Clicks.FILE, Path(TMP.name) / "no-folder" / "x.sqlite"
+        try:
+            self.assertEqual(get("/kubernetes?ref=readme", {"User-Agent": "Mozilla/5.0"})[0], 200)
+        finally:
+            server.Clicks.FILE = old
+
     def test_technology_address_shows_only_that_technology(self):
         status, body, _ = get("/kubernetes")
         self.assertEqual(status, 200)

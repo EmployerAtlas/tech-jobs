@@ -1,4 +1,10 @@
 // The board works without JavaScript; this adds filters that search at once, and the job beside the list.
+// ?ref=readme has been counted: a link copied from here must not count again.
+if (new URLSearchParams(location.search).has("ref")) {
+  const here = new URL(location);
+  here.searchParams.delete("ref");
+  history.replaceState(null, "", here);
+}
 const form = document.querySelector("#search");
 for (const s of document.querySelectorAll(".filters select")) s.addEventListener("change", () => form.requestSubmit());
 // Leave empty fields out of the address, so links stay short.

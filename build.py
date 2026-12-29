@@ -14,6 +14,7 @@ import argparse
 import collections
 import datetime as dt
 import gzip
+import hashlib
 import html
 import json
 import multiprocessing
@@ -44,6 +45,7 @@ NOT_A_JOB = re.compile(r"resume drop|talent (?:pool|community|network)|general (
 SKIP = [n.strip().lower() for n in Path(os.environ.get("BOARD_SKIP", HERE / "private/skip_employers.txt")).read_text().splitlines()
         if n.strip()] if Path(os.environ.get("BOARD_SKIP", HERE / "private/skip_employers.txt")).exists() else []
 NOT_EMPLOYER = re.compile(r"(?:" + "|".join(map(re.escape, SKIP)) + r")\b" if SKIP else r"(?!)", re.I)
+AGENCY = re.compile(r"recruit|staffing|personnel|talent|\bVC\b|ventures|\bcapital\b", re.I)
 CONTACT = re.compile(r"[\w.+-]@[\w-]{1,64}\.\w")
 MAX_TEXT = 60_000           # longer is not an ad but a pasted file
 # Yearly pay outside this range is a parsing slip (a monthly figure, a placeholder, a typo).
@@ -62,7 +64,7 @@ def first(v):
 def employer(name):
     """The employer's name, or None for portal handles such as 'exampleagency' or 'oraclecloud:xyz'.
     A short all-lowercase word is a real name written small ('sysdig'): it gets a capital."""
-    name = " ".join(html.unescape(name or "").split())
+    name = re.sub(r" internal$", "", " ".join(html.unescape(name or "").split()), flags=re.I)     # an internal career page
     if re.fullmatch(r"[a-z]{4,12}", name):
         return name.capitalize()
     handle = ":" in name or (name == name.lower() and name != name.upper())     # 1&1 and 楽天 have no capitals to miss
@@ -138,30 +140,56 @@ def to_job(o, today):
     kind = TYPES.get(first(o.get("ai_employment_type")) or first(o.get("employment_type")) or "")
     return {"id": o["id"], "title": title, "org": org, "city": city, "region": region, "country": country,
             "workplace": workplace, "kind": kind, "pay": pay_of(o), "posted": posted, "url": url,
-            "excerpt": excerpt(text), "text": title + "\n" + text}
+            "excerpt": excerpt(text), "text": text, "handle": not re.search("[A-Z]", o["organization"])}
 
 
 def tag(job):
-    job["techs"] = techs.find(TECHS, job.pop("text"))
+    text = job.pop("text")
+    job["techs"] = techs.levels(TECHS, job["title"], text)
+    job["same"] = hashlib.blake2b(" ".join(text.split()).encode(errors="replace"), digest_size=16).digest()
     return job
+
+
+def one_name(jobs):
+    """The same title with the same text under two employer names (a brand and its owner, or the short code of a
+    career portal) is one job: all copies get one name, a real one before a code or an agency."""
+    ads = collections.Counter(j["org"] for j in jobs)
+    names = collections.defaultdict(set)
+    for j in jobs:
+        names[j["title"].casefold(), j["same"]].add((not j["handle"], not AGENCY.search(j["org"]), ads[j["org"]], j["org"]))
+    for j in jobs:
+        j["org"] = max(names[j["title"].casefold(), j["same"]])[3]
+
+
+def is_copy(j, shown):
+    """Same employer, title and country: also the same job? A missing workplace is unknown, not different."""
+    return j["workplace"] == shown["workplace"] or j["same"] == shown["same"] and not (j["workplace"] and shown["workplace"])
 
 
 def order(jobs):
     """Newest day first; within a day every employer's best job comes before anyone's second.
     The same title at the same employer is kept once per country and workplace (the newest). Its other cities
-    stay with it, each with its own link."""
-    seen, unique = {}, []
+    stay with it, each with its own link. "again" marks the ones that differ only in country or workplace."""
+    jobs = list(jobs)
+    one_name(jobs)
+    seen, unique = collections.defaultdict(list), []
     for j in sorted(jobs, key=lambda j: (j["posted"], j["id"]), reverse=True):
         where = (j["city"], j["region"], j["country"])
-        key = (j["org"].casefold(), j["title"].casefold(), j["country"], j["workplace"])
-        if key not in seen:
-            seen[key] = j
+        group = seen[j["org"].casefold(), j["title"].casefold()]
+        shown = next((s for s in group if s["country"] == j["country"] and is_copy(j, s)), None)
+        if not shown:
+            j["again"] = bool(group)
+            group.append(j)
             j["others"] = {}
             j["pins"] = {PLACES.find(*where)} if j["city"] else set()
             unique.append(j)
-        elif j["city"] and j["city"] != seen[key]["city"]:
-            seen[key]["others"].setdefault(j["city"], j["url"])
-            seen[key]["pins"].add(PLACES.find(*where))
+            continue
+        if j["same"] == shown["same"]:
+            for k in ("workplace", "kind", "pay"):
+                shown[k] = shown[k] or j[k]
+        if j["city"] and j["city"] != shown["city"]:
+            shown["others"].setdefault(j["city"], j["url"])
+            shown["pins"].add(PLACES.find(*where))
     turn = collections.Counter()
     ranked = []
     for j in sorted(unique, key=lambda j: (bool(j["pay"]) + bool(j["workplace"]) + bool(j["kind"]), j["id"]),
@@ -178,24 +206,25 @@ def write(path, jobs, updated):
     db.executescript("""
         PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
         CREATE TABLE job(seq INTEGER PRIMARY KEY, id INTEGER UNIQUE, title, org, city, region, country, workplace,
-                         kind, pay, posted, url, excerpt, techs, others);
-        CREATE TABLE tag(slug TEXT, seq INTEGER, PRIMARY KEY(slug, seq)) WITHOUT ROWID;
+                         kind, pay, posted, url, excerpt, techs, others, again INTEGER);
+        CREATE TABLE tag(slug TEXT, seq INTEGER, level INTEGER, PRIMARY KEY(slug, seq)) WITHOUT ROWID;
         CREATE TABLE pin(pin INTEGER PRIMARY KEY, label UNIQUE, country, x REAL, y REAL, words);
         CREATE TABLE spot(pin INTEGER, seq INTEGER, PRIMARY KEY(pin, seq)) WITHOUT ROWID;
         CREATE TABLE tech(slug TEXT PRIMARY KEY, name, cat, n INTEGER);
         CREATE TABLE meta(k TEXT PRIMARY KEY, v);
-        CREATE VIRTUAL TABLE find USING fts5(words, place, content='', prefix='1 2 3', tokenize='unicode61 remove_diacritics 2');
+        CREATE VIRTUAL TABLE find USING fts5(title, org, place, content='', prefix='1 2 3', tokenize='unicode61 remove_diacritics 2');
     """)
     n, pins = collections.Counter(), {}
     for seq, j in enumerate(jobs, 1):
-        db.execute("INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        db.execute("INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (seq, j["id"], j["title"], j["org"], j["city"], j["region"], j["country"], j["workplace"],
-                    j["kind"], j["pay"], j["posted"], j["url"], j["excerpt"], " ".join(j["techs"]), json.dumps(j["others"]) if j["others"] else None))
-        db.executemany("INSERT INTO tag VALUES(?,?)", [(s, seq) for s in j["techs"]])
-        db.execute("INSERT INTO find(rowid, words, place) VALUES(?,?,?)",
-                   (seq, j["title"] + " " + j["org"], " ".join(filter(None, (j["city"], j["region"], j["country"], *j["others"],
+                    j["kind"], j["pay"], j["posted"], j["url"], j["excerpt"], " ".join(j["techs"]), json.dumps(j["others"]) if j["others"] else None,
+                    int(j["again"])))
+        db.executemany("INSERT INTO tag VALUES(?,?,?)", [(s, seq, n) for s, n in j["techs"].items()])
+        db.execute("INSERT INTO find(rowid, title, org, place) VALUES(?,?,?,?)",
+                   (seq, j["title"], j["org"], " ".join(filter(None, (j["city"], j["region"], j["country"], *j["others"],
                                                                          OLD_NAMES.get(j["country"]))))))
-        n.update(j["techs"])
+        n.update(list(j["techs"]))        # the names, not their levels
         for label, region, x, y in filter(None, j["pins"]):
             if label not in pins:
                 pins[label] = len(pins) + 1
