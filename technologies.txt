@@ -1,0 +1,299 @@
+# repository (or -)|name|category|patterns|context words that must stand nearby|
+langchain-ai/langchain|LangChain|AI agents|(?i)\blang ?chain\b||langchain
+langchain-ai/langgraph|LangGraph|AI agents|(?i)\blang ?graph\b||langchain
+run-llama/llama_index|LlamaIndex|AI agents|(?i)\bllama[ -]?index\b||llamaindex
+crewAIInc/crewAI|CrewAI|AI agents|(?i)\bcrew ?ai\b||crewai
+microsoft/autogen|AutoGen|AI agents|(?i)\bauto-?gen\b|agent|llm|langchain|crew|\bai\b|
+microsoft/semantic-kernel|Semantic Kernel|AI agents|(?i)\bsemantic kernel\b||
+modelcontextprotocol/modelcontextprotocol|Model Context Protocol (MCP)|AI agents|\bMCPs?\b|(?i:model context protocol)|agent|llm|\bai\b|claude|\brag\b|a2a|tool|copilot|cursor|
+a2aproject/A2A|Agent2Agent (A2A)|AI agents|\bA2A\b|(?i:\bagent2agent\b)|agent|mcp|llm|
+stanfordnlp/dspy|DSPy|AI agents|(?i)\bdspy\b||
+pydantic/pydantic-ai|Pydantic AI|AI agents|(?i)\bpydantic[ -]?ai\b||
+agno-agi/agno|Agno|AI agents|\bAgno\b||
+openai/openai-agents-python|OpenAI Agents SDK|AI agents|(?i)\bopenai('s)? agents? sdk\b||openai
+google/adk-python|Google ADK|AI agents|(?i:\bgoogle('s)? (adk|agent development kit)\b)|\bADK\b|agent|google
+strands-agents/sdk-python|Strands Agents|AI agents|\bStrands\b|agent|
+langgenius/dify|Dify|AI agents|\bDify\b||
+n8n-io/n8n|n8n|AI agents|(?i)\bn8n\b||n8n
+langflow-ai/langflow|Langflow|AI agents|(?i)\blangflow\b||
+FlowiseAI/Flowise|Flowise|AI agents|(?i)\bflowise\b||
+openclaw/openclaw|OpenClaw|AI agents|(?i)\bopen ?claw\b||
+ag-ui-protocol/ag-ui|AG-UI|AI agents|\bAG-?UI\b||
+CopilotKit/CopilotKit|CopilotKit|AI agents|(?i)\bcopilotkit\b||
+mastra-ai/mastra|Mastra|AI agents|\bMastra\b||mastra
+mem0ai/mem0|Mem0|AI agents|(?i)\bmem0\b||
+microsoft/graphrag|GraphRAG|AI agents|(?i)\bgraph[ -]?rag\b||
+temporalio/temporal|Temporal|Data & pipelines|\bTemporal(\.io)?\b|workflow|orchestrat|airflow|kafka|microservice|durable|temporal
+anthropics/claude-code|Claude Code|AI coding|(?i)\bclaude[ -]code\b||anthropic
+openai/codex|OpenAI Codex|AI coding|\bCodex\b|claude|copilot|cursor|openai|\bai\b|llm|agent|openai
+google-gemini/gemini-cli|Gemini CLI|AI coding|(?i)\bgemini[ -]cli\b||google
+cline/cline|Cline|AI coding|\bCline\b|claude|copilot|cursor|\bai\b|
+Aider-AI/aider|Aider|AI coding|\bAider\b|claude|copilot|cursor|\bai\b|
+anomalyco/opencode|opencode|AI coding|(?i:\bopen-?code\b)|claude|copilot|cursor|codex|
+github/spec-kit|Spec Kit|AI coding|(?i:\bspec[ -]?kit\b)||
+continuedev/continue|Continue.dev|AI coding|(?i)\bcontinue\.dev\b||
+vllm-project/vllm|vLLM|LLM serving & training|(?i)\bvllm\b||
+sgl-project/sglang|SGLang|LLM serving & training|(?i)\bsglang\b||
+ollama/ollama|Ollama|LLM serving & training|(?i)\bollama\b||ollama
+ggml-org/llama.cpp|llama.cpp|LLM serving & training|(?i)\bllama\.?cpp\b||
+NVIDIA/TensorRT-LLM|TensorRT|LLM serving & training|(?i)\btensor-?rt\b||nvidia
+triton-inference-server/server|Triton Inference Server|LLM serving & training|\bTriton\b|inference|serving|nvidia|model|gpu|nvidia
+ai-dynamo/dynamo|NVIDIA Dynamo|LLM serving & training|(?i:nvidia dynamo)|\bDynamo\b|vllm|sglang|inference|triton|nvidia
+BerriAI/litellm|LiteLLM|LLM serving & training|(?i)\blite ?llm\b||
+huggingface/transformers|Hugging Face|LLM serving & training|(?i)\bhugging ?face\b||hugging
+huggingface/peft|PEFT|LLM serving & training|\bPEFT\b||
+deepspeedai/DeepSpeed|DeepSpeed|LLM serving & training|(?i)\bdeep ?speed\b||
+NVIDIA/Megatron-LM|Megatron-LM|LLM serving & training|(?i)\bmegatron\b||nvidia
+verl-project/verl|verl|LLM serving & training|\b(verl|VeRL|veRL)\b||
+unslothai/unsloth|Unsloth|LLM serving & training|(?i)\bunsloth\b||
+axolotl-ai-cloud/axolotl|Axolotl|LLM serving & training|(?i)\baxolotl\b||
+ray-project/ray|Ray|LLM serving & training|\bRay\b(?!-)|(?i:\bray (serve|train|tune|data)\b)|spark|kubeflow|distributed|pytorch|vllm|\bml\b|dask|machine learning|anyscale
+kserve/kserve|KServe|LLM serving & training|(?i)\bkserve\b||
+bentoml/BentoML|BentoML|LLM serving & training|(?i)\bbento ?ml\b||
+langfuse/langfuse|Langfuse|LLM evals & tracing|(?i)\blangfuse\b||langfuse
+vibrantlabsai/ragas|Ragas|LLM evals & tracing|\b(RAGAS|Ragas|RAGAs)\b||
+confident-ai/deepeval|DeepEval|LLM evals & tracing|(?i)\bdeep ?eval\b||
+promptfoo/promptfoo|promptfoo|LLM evals & tracing|(?i)\bprompt ?foo\b||
+Arize-ai/phoenix|Arize Phoenix|LLM evals & tracing|(?i)\barize\b||arize
+NVIDIA-NeMo/Guardrails|NeMo Guardrails|LLM evals & tracing|(?i)\bnemo guardrails\b||nvidia
+pgvector/pgvector|pgvector|Vector search|(?i)\bpg[ _-]?vector\b||
+qdrant/qdrant|Qdrant|Vector search|(?i)\bqdrant\b||qdrant
+weaviate/weaviate|Weaviate|Vector search|(?i)\bweaviate\b||weaviate
+milvus-io/milvus|Milvus|Vector search|(?i)\bmilvus\b||zilliz
+chroma-core/chroma|Chroma|Vector search|(?i:\bchroma ?db\b)|\bChroma\b|vector|pinecone|faiss|embedding|\brag\b|
+facebookresearch/faiss|FAISS|Vector search|(?i)\bfaiss\b||
+opensearch-project/OpenSearch|OpenSearch|Vector search|(?i)\bopen ?search\b||
+pytorch/pytorch|PyTorch|Machine learning|(?i)\bpy ?torch\b||
+tensorflow/tensorflow|TensorFlow|Machine learning|(?i)\btensor ?flow\b||
+keras-team/keras|Keras|Machine learning|(?i)\bkeras\b||
+jax-ml/jax|JAX|Machine learning|\b(JAX|Jax)\b|pytorch|tensorflow|flax|xla|machine learning|numpy|
+scikit-learn/scikit-learn|scikit-learn|Machine learning|(?i)\b(scikit|sci-?kit)[ -]?learn\b|(?i)\bsklearn\b||
+dmlc/xgboost|XGBoost|Machine learning|(?i)\bxg ?boost\b||
+lightgbm-org/LightGBM|LightGBM|Machine learning|(?i)\blight ?gbm\b||
+pandas-dev/pandas|pandas|Machine learning|(?i)\bpandas\b||
+numpy/numpy|NumPy|Machine learning|(?i)\bnumpy\b||
+pola-rs/polars|Polars|Machine learning|(?i)\bpolars\b||
+opencv/opencv|OpenCV|Machine learning|(?i)\bopen ?cv\b||
+onnx/onnx|ONNX|Machine learning|(?i)\bonnx\b||
+ultralytics/ultralytics|YOLO|Machine learning|\bYOLO\w*\b||
+explosion/spaCy|spaCy|Machine learning|(?i)\bspacy\b||
+mlflow/mlflow|MLflow|Machine learning|(?i)\bml ?flow\b||databricks
+kubeflow/kubeflow|Kubeflow|Machine learning|(?i)\bkube ?flow\b||
+treeverse/dvc|DVC|Machine learning|\bDVC\b|mlflow|model|version|
+feast-dev/feast|Feast|Machine learning|\bFeast\b|feature store|mlflow|tecton|
+jupyter/notebook|Jupyter|Machine learning|(?i)\bjupyter\b||
+streamlit/streamlit|Streamlit|Machine learning|(?i)\bstreamlit\b||
+gradio-app/gradio|Gradio|Machine learning|(?i)\bgradio\b||
+Comfy-Org/ComfyUI|ComfyUI|Machine learning|(?i)\bcomfy ?ui\b||
+huggingface/lerobot|LeRobot|Machine learning|(?i)\blerobot\b||
+ros2/ros2|ROS 2|Machine learning|(?i)\bros ?2\b||
+isaac-sim/IsaacLab|Isaac Sim|Machine learning|(?i)\bisaac[ -]?(lab|sim|gym)\b||nvidia
+google-deepmind/mujoco|MuJoCo|Machine learning|(?i)\bmujoco\b||
+apache/spark|Apache Spark|Data & pipelines|\b(Spark|PySpark|Pyspark|pyspark|SPARK)\b|data|scala|hadoop|kafka|databricks|python|sql|databricks
+apache/kafka|Apache Kafka|Data & pipelines|(?i)\bkafka\b||confluent
+apache/airflow|Apache Airflow|Data & pipelines|(?i)\bair ?flow\b|apache airflow|dag|data|etl|python|dbt|orchestrat|pipeline|astronomer
+dbt-labs/dbt-core|dbt|Data & pipelines|\b(dbt|DBT)\b|sql|data|snowflake|airflow|warehouse|model|dbt labs
+apache/flink|Apache Flink|Data & pipelines|(?i)\bflink\b||
+apache/iceberg|Apache Iceberg|Data & pipelines|\b(Iceberg|ICEBERG|iceberg)\b|data|lake|delta|parquet|spark|snowflake|
+delta-io/delta|Delta Lake|Data & pipelines|(?i)\bdelta[ -]?lake\b|(?i)\bdelta live\b||databricks
+apache/hudi|Apache Hudi|Data & pipelines|(?i)\bhudi\b||
+trinodb/trino|Trino|Data & pipelines|(?i)\btrino\b||starburst
+apache/hadoop|Apache Hadoop|Data & pipelines|(?i)\bhadoop\b||
+apache/hive|Apache Hive|Data & pipelines|\bHive\b|hadoop|spark|data|sql|
+dagster-io/dagster|Dagster|Data & pipelines|(?i)\bdagster\b||dagster
+PrefectHQ/prefect|Prefect|Data & pipelines|\bPrefect\b||prefect
+airbytehq/airbyte|Airbyte|Data & pipelines|(?i)\bairbyte\b||airbyte
+dlt-hub/dlt|dlt|Data & pipelines|\bdlt\b|(?i)\bdlthub\b|dbt|python|pipeline|airflow|ingest|
+debezium/debezium|Debezium|Data & pipelines|(?i)\bdebezium\b||
+apache/nifi|Apache NiFi|Data & pipelines|(?i)\bnifi\b||
+apache/beam|Apache Beam|Data & pipelines|(?i)\bapache beam\b||
+apache/pulsar|Apache Pulsar|Data & pipelines|\bPulsar\b|kafka|messag|stream|
+redpanda-data/redpanda|Redpanda|Data & pipelines|(?i)\bred ?panda\b||redpanda
+great-expectations/great_expectations|Great Expectations|Data & pipelines|\bGreat Expectations\b|data|dbt|quality|
+datahub-project/datahub|DataHub|Data & pipelines|\bDataHub\b|catalog|metadata|lineage|governance|
+open-metadata/OpenMetadata|OpenMetadata|Data & pipelines|(?i)\bopen ?metadata\b||
+apache/superset|Apache Superset|Data & pipelines|\bSuperset\b||
+metabase/metabase|Metabase|Data & pipelines|(?i)\bmetabase\b||metabase
+postgres/postgres|PostgreSQL|Databases|(?i)\bpostgres(ql)?\b||
+mysql/mysql-server|MySQL|Databases|(?i)\bmy ?sql\b||
+MariaDB/server|MariaDB|Databases|(?i)\bmaria ?db\b||mariadb
+mongodb/mongo|MongoDB|Databases|(?i)\bmongo ?(db)?\b||mongodb
+redis/redis|Redis|Databases|(?i)\bredis\b||redis
+valkey-io/valkey|Valkey|Databases|(?i)\bvalkey\b||
+elastic/elasticsearch|Elasticsearch|Databases|(?i)\belastic ?search\b||elastic
+ClickHouse/ClickHouse|ClickHouse|Databases|(?i)\bclick ?house\b||clickhouse
+duckdb/duckdb|DuckDB|Databases|(?i)\bduck ?db\b||
+apache/cassandra|Apache Cassandra|Databases|\bCassandra\b|(?i)\bapache cassandra\b||datastax
+neo4j/neo4j|Neo4j|Databases|(?i)\bneo4j\b||neo4j
+cockroachdb/cockroach|CockroachDB|Databases|(?i)\bcockroach ?(db)?\b||cockroach
+scylladb/scylladb|ScyllaDB|Databases|(?i)\bscylla ?(db)?\b||scylla
+timescale/timescaledb|TimescaleDB|Databases|(?i)\btimescale ?(db)?\b||timescale
+influxdata/influxdb|InfluxDB|Databases|(?i)\binflux ?(db)?\b||influx
+supabase/supabase|Supabase|Databases|(?i)\bsupabase\b||supabase
+StarRocks/starrocks|StarRocks|Databases|(?i)\bstar ?rocks\b||
+apache/druid|Apache Druid|Databases|\bDruid\b||
+apache/pinot|Apache Pinot|Databases|(?i:\bapache pinot\b)|\bPinot\b|druid|clickhouse|olap|kafka|
+kubernetes/kubernetes|Kubernetes|Cloud & DevOps|(?i)\b(kubernetes|k8s)\b||
+moby/moby|Docker|Cloud & DevOps|\b(Docker|docker|DOCKER)\b||docker
+hashicorp/terraform|Terraform|Cloud & DevOps|(?i)\bterraform\b||hashicorp
+opentofu/opentofu|OpenTofu|Cloud & DevOps|(?i)\b(open)?tofu\b|terraform|infrastructure|
+pulumi/pulumi|Pulumi|Cloud & DevOps|(?i)\bpulumi\b||pulumi
+gruntwork-io/terragrunt|Terragrunt|Cloud & DevOps|(?i)\bterragrunt\b||
+crossplane/crossplane|Crossplane|Cloud & DevOps|(?i)\bcrossplane\b||
+ansible/ansible|Ansible|Cloud & DevOps|(?i)\bansible\b||red hat
+helm/helm|Helm|Cloud & DevOps|\bHelm\b|kubernetes|k8s|docker|chart|argo|terraform|
+argoproj/argo-cd|Argo CD|Cloud & DevOps|(?i)\bargo ?-?cd\b||
+fluxcd/flux2|Flux CD|Cloud & DevOps|(?i:\bflux ?cd\b)|\bFlux\b|gitops|argo|kubernetes|helm|
+istio/istio|Istio|Cloud & DevOps|(?i)\bistio\b||
+cilium/cilium|Cilium|Cloud & DevOps|(?i)\bcilium\b||
+envoyproxy/envoy|Envoy|Cloud & DevOps|\bEnvoy\b|proxy|istio|service mesh|gateway|kubernetes|
+aws/karpenter-provider-aws|Karpenter|Cloud & DevOps|(?i)\bkarpenter\b||
+kedacore/keda|KEDA|Cloud & DevOps|\bKEDA\b||
+kyverno/kyverno|Kyverno|Cloud & DevOps|(?i)\bkyverno\b||
+open-policy-agent/opa|Open Policy Agent|Cloud & DevOps|(?i:\bopen policy agent\b)|\bOPA\b|polic|kubernetes|kyverno|rego|
+backstage/backstage|Backstage|Cloud & DevOps|\bBackstage\b|developer portal|\bidp\b|platform engineer|spotify|kubernetes|internal developer|
+jenkinsci/jenkins|Jenkins|Cloud & DevOps|(?i)\bjenkins\b||cloudbees
+nginx/nginx|NGINX|Cloud & DevOps|(?i)\bnginx\b||
+hashicorp/vault|HashiCorp Vault|Cloud & DevOps|\bVault\b|hashicorp|secret|terraform|kubernetes|hashicorp
+rancher/rancher|Rancher|Cloud & DevOps|\bRancher\b|kubernetes|k8s|openshift|suse
+containers/podman|Podman|Cloud & DevOps|(?i)\bpodman\b||
+ceph/ceph|Ceph|Cloud & DevOps|\b(Ceph|CEPH)\b||
+kubevirt/kubevirt|KubeVirt|Cloud & DevOps|(?i)\bkube ?virt\b||
+SchedMD/slurm|Slurm|Cloud & DevOps|(?i)\bslurm\b||schedmd
+torvalds/linux|Linux|Cloud & DevOps|(?i)\blinux\b||
+git/git|Git|Cloud & DevOps|\b(Git|GIT)\b||
+bazelbuild/bazel|Bazel|Cloud & DevOps|(?i)\bbazel\b||
+gradle/gradle|Gradle|Cloud & DevOps|(?i)\bgradle\b||
+grafana/grafana|Grafana|Observability|(?i)\bgrafana\b||grafana
+prometheus/prometheus|Prometheus|Observability|(?i)\bprometheus\b||
+open-telemetry/opentelemetry-collector|OpenTelemetry|Observability|(?i:\bopen ?-?telemetry\b)|\b(OTel|OTEL)\b||
+jaegertracing/jaeger|Jaeger|Observability|\bJaeger\b||
+grafana/loki|Grafana Loki|Observability|\bLoki\b||grafana
+elastic/kibana|Kibana|Observability|(?i)\bkibana\b||elastic
+getsentry/sentry|Sentry|Observability|\bSentry\b|monitor|datadog|error|grafana|observab|sentry
+VictoriaMetrics/VictoriaMetrics|VictoriaMetrics|Observability|(?i)\bvictoria ?metrics\b||
+PostHog/posthog|PostHog|Observability|(?i)\bposthog\b||posthog
+aquasecurity/trivy|Trivy|Security|(?i)\btrivy\b||aqua
+falcosecurity/falco|Falco|Security|\bFalco\b||
+bridgecrewio/checkov|Checkov|Security|(?i)\bcheckov\b||
+NationalSecurityAgency/ghidra|Ghidra|Security|(?i)\bghidra\b||
+rapid7/metasploit-framework|Metasploit|Security|(?i)\bmetasploit\b||rapid7
+keycloak/keycloak|Keycloak|Security|(?i)\bkeycloak\b||
+wazuh/wazuh|Wazuh|Security|(?i)\bwazuh\b||
+semgrep/semgrep|Semgrep|Security|(?i)\bsemgrep\b||semgrep
+facebook/react|React|Web & mobile|\b(React(\.?js|JS)?|REACT|ReactJs)\b(?! ?Native)(?! to\b)|javascript|typescript|front|node|angular|css|web|redux|
+vercel/next.js|Next.js|Web & mobile|(?i)\bnext\.?js\b||vercel
+angular/angular|Angular|Web & mobile|\bAngular\b||
+vuejs/core|Vue.js|Web & mobile|\b(Vue|VUE)(\.?js|\.?JS)?\b||
+sveltejs/svelte|Svelte|Web & mobile|(?i)\bsvelte(kit)?\b||
+nodejs/node|Node.js|Web & mobile|(?i)\bnode\.? ?js\b||
+microsoft/TypeScript|TypeScript|Languages|(?i)\btypescript\b||
+nestjs/nest|NestJS|Web & mobile|(?i)\bnest\.?js\b||
+expressjs/express|Express|Web & mobile|(?i:\bexpress\.?js\b)|\bExpress\b|node|mongo|javascript|
+tailwindlabs/tailwindcss|Tailwind CSS|Web & mobile|(?i)\btailwind(css)?\b||
+vitejs/vite|Vite|Web & mobile|\b(Vite|ViteJS)\b||
+reduxjs/redux|Redux|Web & mobile|\bRedux\b||
+pmndrs/zustand|Zustand|Web & mobile|(?i)\bzustand\b||
+TanStack/query|TanStack Query|Web & mobile|(?i)\b(tan ?stack|react[ -]query)\b||
+shadcn-ui/ui|shadcn/ui|Web & mobile|(?i)\bshadcn\b||
+storybookjs/storybook|Storybook|Web & mobile|\bStorybook\b||
+webpack/webpack|webpack|Web & mobile|(?i)\bwebpack\b||
+jquery/jquery|jQuery|Web & mobile|(?i)\bjquery\b||
+prisma/orm|Prisma|Web & mobile|\bPrisma\b(?! (Cloud|Access|SASE))|orm|node|typescript|postgres|
+graphql/graphql-js|GraphQL|Web & mobile|(?i)\bgraph ?ql\b||
+grpc/grpc|gRPC|Web & mobile|(?i)\bgrpc\b||
+react/react-native|React Native|Web & mobile|(?i)\breact[ -]native\b||
+flutter/flutter|Flutter|Web & mobile|\bFlutter\b||
+expo/expo|Expo|Web & mobile|\bExpo\b|react native|mobile|
+electron/electron|Electron|Web & mobile|\bElectron(\.?js|JS)?\b(?! (Microscop|Beam|Micro))|react|javascript|typescript|desktop app|node|
+mrdoob/three.js|Three.js|Web & mobile|(?i)\bthree\.?js\b||
+spring-projects/spring-boot|Spring Boot|Backend frameworks|(?i)\bspring ?-?boot\b||
+quarkusio/quarkus|Quarkus|Backend frameworks|(?i)\bquarkus\b||
+hibernate/hibernate-orm|Hibernate|Backend frameworks|\bHibernate\b||
+fastapi/fastapi|FastAPI|Backend frameworks|(?i)\bfast ?api\b||
+django/django|Django|Backend frameworks|(?i)\bdjango\b||
+pallets/flask|Flask|Backend frameworks|\b(Flask|FLASK)\b||
+pydantic/pydantic|Pydantic|Backend frameworks|(?i)\bpydantic\b(?![ -]?ai)||
+rails/rails|Ruby on Rails|Backend frameworks|(?i:\bruby on rails\b)|\b(RoR|Rails)\b||
+laravel/laravel|Laravel|Backend frameworks|(?i)\blaravel\b||
+symfony/symfony|Symfony|Backend frameworks|(?i)\bsymfony\b||
+dotnet/aspnetcore|ASP.NET Core|Backend frameworks|(?i)\basp\.net core\b||
+dapr/dapr|Dapr|Backend frameworks|\b(Dapr|DAPR)\b||
+WordPress/WordPress|WordPress|Backend frameworks|(?i)\bword ?press\b||automattic
+rabbitmq/rabbitmq-server|RabbitMQ|Backend frameworks|(?i)\brabbit ?mq\b||
+nats-io/nats-server|NATS|Backend frameworks|\bNATS\b|kafka|rabbit|messag|stream|
+Kong/kong|Kong|Backend frameworks|\bKong\b(?!,? (SAR|China))|api|gateway|apigee|kong
+microsoft/playwright|Playwright|Testing|(?i:\bplay ?wright\b)|test|automation|selenium|cypress|
+cypress-io/cypress|Cypress|Testing|\bCypress\b(?!, (CA|TX|California|Texas))|test|automation|selenium|playwright|jest|
+SeleniumHQ/selenium|Selenium|Testing|(?i)\bselenium\b||
+jestjs/jest|Jest|Testing|\b(Jest|JEST)\b||
+vitest-dev/vitest|Vitest|Testing|(?i)\bvitest\b||
+pytest-dev/pytest|pytest|Testing|(?i)\bpy\.?test\b||
+appium/appium|Appium|Testing|(?i)\bappium\b||
+grafana/k6|k6|Testing|\b[kK]6\b|load|performance|jmeter|test|
+testcontainers/testcontainers-java|Testcontainers|Testing|(?i)\btest ?containers\b||
+robotframework/robotframework|Robot Framework|Testing|(?i)\brobot framework\b||
+python/cpython|Python|Languages|(?i)\bpython\b||
+golang/go|Go|Languages|(?i:\bgo ?lang\b)|\bGo(?=(,|/| or |\)| and (Python|Java|Rust|C)))|python|java|rust|c\+\+|kotlin|typescript|
+rust-lang/rust|Rust|Languages|\bRust\b(?! (Belt|removal|prevention))|python|c\+\+|java|\bgo\b|golang|programming|language|systems|engineer|
+JetBrains/kotlin|Kotlin|Languages|(?i)\bkotlin\b||
+swiftlang/swift|Swift|Languages|\bSwift(UI)?\b|ios|objective|xcode|mobile|kotlin|apple|
+scala/scala|Scala|Languages|\bScala\b||
+php/php-src|PHP|Languages|\bPHP\b||
+elixir-lang/elixir|Elixir|Languages|\bElixir\b||
+PowerShell/PowerShell|PowerShell|Languages|(?i)\bpower ?shell\b||
+JuliaLang/julia|Julia|Languages|\bJulia\b|python|matlab|\br\b|language|
+llvm/llvm-project|LLVM / MLIR|Languages|\b(LLVM|MLIR)\b||
+webassembly/design|WebAssembly|Languages|(?i:\bweb ?assembly\b)|\bWASM\b||
+astral-sh/uv|uv|Languages|\buv\b|poetry|ruff|pip|python|
+astral-sh/ruff|Ruff|Languages|\b(Ruff|ruff)\b|python|black|mypy|uv|lint|
+openjdk/jdk|Java|Languages|\b(Java|JAVA)\b(?! ?[Ss]cript)||
+-|AWS|Cloud & DevOps|\bAWS\b|(?i:\bamazon web services\b)||
+-|Microsoft Azure|Cloud & DevOps|\b(Azure|AZURE)\b||
+-|Google Cloud|Cloud & DevOps|\bGCP\b|(?i:\bgoogle cloud\b)||
+-|OpenShift|Cloud & DevOps|(?i)\bopen ?shift\b||
+-|VMware|Cloud & DevOps|(?i)\bvmware\b||
+-|CloudFormation|Cloud & DevOps|(?i)\bcloud ?formation\b||
+-|GitHub Actions|Cloud & DevOps|(?i)\bgithub actions\b||
+-|GitLab|Cloud & DevOps|(?i)\bgitlab\b||
+-|Azure DevOps|Cloud & DevOps|(?i)\bazure devops\b||
+-|Cloudflare|Cloud & DevOps|(?i)\bcloudflare\b||
+-|Datadog|Observability|(?i)\bdata ?dog\b||
+-|Splunk|Observability|(?i)\bsplunk\b||
+-|Dynatrace|Observability|(?i)\bdynatrace\b||
+-|New Relic|Observability|(?i)\bnew ?relic\b||
+-|Snowflake|Data & pipelines|\bSnowflake\b||
+-|Databricks|Data & pipelines|(?i)\bdatabricks\b||
+-|BigQuery|Data & pipelines|(?i)\bbig ?query\b||
+-|Amazon Redshift|Data & pipelines|\bRedshift\b||
+-|Microsoft Fabric|Data & pipelines|(?i:\b(microsoft|ms) fabric\b)||
+-|Power BI|Data & pipelines|(?i)\bpower ?bi\b||
+-|Tableau|Data & pipelines|\bTableau\b||
+-|Looker|Data & pipelines|\bLooker\b||
+-|SQL Server|Databases|(?i)\b(ms |microsoft )?sql server\b|(?i)\bmssql\b||
+-|Oracle Database|Databases|(?i:\boracle (database|db)\b)|\bPL/?SQL\b||
+-|DynamoDB|Databases|(?i)\bdynamo ?db\b||
+-|SQL|Databases|\bSQL\b||
+-|Pinecone|Vector search|\bPinecone\b||
+-|GitHub Copilot|AI coding|(?i)\bgithub copilot\b||
+-|Cursor|AI coding|\bCursor\b|copilot|claude|codex|\bai\b|windsurf|
+-|LangSmith|LLM evals & tracing|(?i)\blang ?smith\b||
+-|Amazon Bedrock|LLM serving & training|\bBedrock\b||
+-|Vertex AI|LLM serving & training|(?i)\bvertex ?ai\b||
+-|Azure OpenAI|LLM serving & training|(?i)\bazure open ?ai\b||
+-|SageMaker|Machine learning|(?i)\bsage ?maker\b||
+-|CUDA|Machine learning|\b(CUDA|Cuda)\b||
+-|JavaScript|Languages|(?i)\bjava ?script\b||
+-|C++|Languages|\bC\+\+||
+-|C#|Languages|\bC#||
+-|.NET|Languages|(?i:(?<![\w.])\.net\b(?! ?(income|profit)))||
+-|Ruby|Languages|\bRuby\b||
+-|Bash|Languages|\b(Bash|bash|BASH)\b||
+-|MATLAB|Languages|(?i)\bmatlab\b||
+-|Verilog|Languages|(?i)\b(system)?verilog\b||
+-|Unity|Web & mobile|\bUnity\b(?! (Catalog|Health|Point))|game|c#|unreal|\bvr\b|\bar\b|3d|
+-|Unreal Engine|Web & mobile|(?i)\bunreal\b||
+-|Salesforce|Business software|(?i)\bsalesforce\b||
+-|SAP|Business software|\bSAP\b||
+-|ServiceNow|Business software|(?i)\bservice ?now\b||
+-|Jira|Business software|\b(Jira|JIRA)\b||
