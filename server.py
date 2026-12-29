@@ -164,7 +164,7 @@ def page(title, body, description="", wide=False):
 <body>
 <nav class="top-nav">
   <a class="logo" href="/">TechJobs</a>
-  <div class="nav-links"><a href="/technologies">Technologies</a><a class="github" href="{SOURCE}" rel="noopener">{GITHUB}<span>We are open source</span></a></div>
+  <div class="nav-links"><a href="/technologies">Technologies</a><a class="github" href="{SOURCE}" rel="noopener">{GITHUB}<span>Feedback welcome!</span></a></div>
 </nav>
 <main{' class="wide-page"' if wide else ''}>
 {body}
