@@ -164,14 +164,14 @@ def page(title, body, description="", wide=False):
 <body>
 <nav class="top-nav">
   <a class="logo" href="/">TechJobs</a>
-  <div class="nav-links"><a href="/technologies">Technologies</a><a class="github" href="{SOURCE}" rel="noopener">{GITHUB}<span>Feedback welcome!</span></a></div>
+  <div class="nav-links"><a href="/technologies">Technologies</a><a class="github" href="{SOURCE}" target="_blank" rel="noopener">{GITHUB}<span>Feedback welcome!</span></a></div>
 </nav>
 <main{' class="wide-page"' if wide else ''}>
 {body}
 </main>
 <footer class="site-footer"><div class="footer-inner">
   <div class="footer-col"><h2>TechJobs</h2><p>Tech jobs read from employers’ own career sites by <a class="inline" href="{ATLAS}/">Employer Atlas</a>. A selection, not every open job. You apply on the employer’s page. City positions: <a class="inline" href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</p></div>
-  <div class="footer-col"><h2>Browse</h2><a href="/">All jobs</a><a href="/technologies">Technologies</a><a href="{SOURCE}" rel="noopener">Source code</a></div>
+  <div class="footer-col"><h2>Browse</h2><a href="/">All jobs</a><a href="/technologies">Technologies</a><a href="{SOURCE}" target="_blank" rel="noopener">Source code</a></div>
   <div class="footer-col"><h2>Legal</h2><a href="{ATLAS}/legal-notice">Legal notice</a><a href="{ATLAS}/privacy">Privacy</a><a href="{ATLAS}/contact">Contact or remove a job</a></div>
 </div></footer>
 </body>
